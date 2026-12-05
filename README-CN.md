@@ -33,6 +33,7 @@
 - **任务运行器**：`overseer.nvim`，内置 bun 和 cabal 模板
 - **主题**：默认 `everforest`，可选 `tokyonight`、`catppuccin`、`onedark`
 - **GUI**：Neovide 设置
+- **环境变量**：`~/Project` 下的文件和 `:cd` 后重新加载 direnv
 
 ## ⚙️ 环境要求
 
@@ -41,7 +42,7 @@
 - `ripgrep`、`fd`，供 picker 使用
 - 一个 Nerd Font
 - `cargo`，用于编译 `blink.cmp` 的原生 matcher
-- 可选：`lazygit`、`nushell`，以及供 overseer 模板使用的 `bun`、`cabal`
+- 可选：`direnv`（项目环境）、`lazygit`、`nushell`，以及供 overseer 模板使用的 `bun`、`cabal`
 
 LSP server 在 `lua/plugins/lsp/core.lua` 中声明；可执行文件需在 `PATH` 中：
 
@@ -92,6 +93,7 @@ nvim
 │   └── haskell.lua
 └── lua/
     ├── config/
+    │   ├── direnv.lua
     │   ├── highlights.lua
     │   ├── keymaps.lua
     │   ├── neovide.lua
@@ -238,6 +240,7 @@ leader 键为 `<Space>`
 - 斜体：`lua/config/highlights.lua`
 - 状态栏透明：`lua/plugins/ui/status.lua`
 - Neovide：`lua/config/neovide.lua`
+- direnv：`lua/config/direnv.lua`
 - LSP server：`lua/plugins/lsp/core.lua`
 - 格式化器：`lua/plugins/lsp/core.lua`
 - 任务模板：`lua/plugins/tools/overseer/templates.lua`
@@ -255,6 +258,7 @@ leader 键为 `<Space>`
 - `blink.cmp` 在 `InsertEnter` 时加载；原生 matcher 在安装和每次更新后编译，缺失时在加载阶段重建
 - UI2 在 `init.lua` 中启用（`require("vim._core.ui2").enable()`），并设置 `cmdheight = 0`
 - 通知统一走 `vim.notify` -> `snacks.nvim` notifier
+- `:cd`、打开 `~/Project` 下的文件，以及保存 `.envrc`、`flake.nix`、`flake.lock` 或 `shell.nix` 后会异步重新加载 direnv，环境有变化时重启 LSP
 - 格式化为手动触发（`<leader>=`），`conform.nvim` 不在保存时运行
 - 已开启持久化撤销（`lua/config/options.lua` 中的 `undofile`）：撤销历史跨会话保留，存放在默认的 `undodir` 下
 - 共享依赖：`lua/plugins/lib/deps.lua`

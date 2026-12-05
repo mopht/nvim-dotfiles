@@ -6,6 +6,7 @@ vim.o.cmdheight = 0
 vim.g.mapleader = " "
 
 require "config.options"
+require "config.direnv"
 require "load.init" .setup()
 require "config.highlights"
 require "config.keymaps"

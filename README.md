@@ -33,6 +33,7 @@ Maintaining a capable development environment at low complexity takes priority, 
 - **Task runner**: `overseer.nvim` with bun and cabal templates
 - **Colorschemes**: `everforest` (default), `tokyonight`, `catppuccin`, `onedark`
 - **GUI**: Neovide settings
+- **Environment**: direnv for files under `~/Project` and after `:cd`
 
 ## ⚙️ Requirements
 
@@ -41,7 +42,7 @@ Maintaining a capable development environment at low complexity takes priority, 
 - `ripgrep`, `fd` for the picker
 - A Nerd Font
 - `cargo` for the `blink.cmp` native matcher
-- Optional: `lazygit`, `nushell`, `bun` and `cabal` for the overseer templates
+- Optional: `direnv` for project environments, `lazygit`, `nushell`, `bun` and `cabal` for the overseer templates
 
 LSP servers are declared in `lua/plugins/lsp/core.lua`; their executables must be on `PATH`:
 
@@ -92,6 +93,7 @@ Commands:
 │   └── haskell.lua
 └── lua/
     ├── config/
+    │   ├── direnv.lua
     │   ├── highlights.lua
     │   ├── keymaps.lua
     │   ├── neovide.lua
@@ -238,6 +240,7 @@ The `gr*` and diagnostic motions are `nvim-lspconfig` defaults; `lua/plugins/lsp
 - Italics: `lua/config/highlights.lua`
 - Statusline transparency: `lua/plugins/ui/status.lua`
 - Neovide: `lua/config/neovide.lua`
+- direnv: `lua/config/direnv.lua`
 - LSP servers: `lua/plugins/lsp/core.lua`
 - Formatters: `lua/plugins/lsp/core.lua`
 - Task templates: `lua/plugins/tools/overseer/templates.lua`
@@ -255,6 +258,7 @@ The `gr*` and diagnostic motions are `nvim-lspconfig` defaults; `lua/plugins/lsp
 - `blink.cmp` loads on `InsertEnter`; its native matcher is built on install and after every update, and rebuilt at load when missing
 - UI2 is enabled in `init.lua` (`require("vim._core.ui2").enable()`) with `cmdheight = 0`
 - Notifications go through `vim.notify` -> `snacks.nvim` notifier
+- direnv is reloaded asynchronously on `:cd`, when opening files under `~/Project`, and after saving `.envrc`, `flake.nix`, `flake.lock` or `shell.nix`; LSP restarts when the environment changes
 - Formatting is manual (`<leader>=`); `conform.nvim` does not format on save
 - Persistent undo is on (`undofile` in `lua/config/options.lua`): undo history survives restarts and lives in the default `undodir`
 - Shared dependencies: `lua/plugins/lib/deps.lua`
