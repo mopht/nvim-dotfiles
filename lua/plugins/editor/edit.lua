@@ -33,4 +33,23 @@ return {
 
     { "NMAC427/guess-indent.nvim", lazy = true,
     cmd = { "GuessIndent" }, opts = {} },
+
+    -- Use `gs*` so it does not collide with flash.nvim's `s` / `S`.
+    { "nvim-mini/mini.surround", lazy = true,
+    event = { "BufReadPost", "BufNewFile" },
+    opts = {
+        mappings = {
+            add = "gsa",
+            delete = "gsd",
+            find = "gsf",
+            find_left = "gsF",
+            highlight = "gsh",
+            replace = "gsr",
+            update_n_lines = "gsn",
+        },
+    } },
+
+    { "nvim-mini/mini.ai", lazy = true,
+    event = { "BufReadPost", "BufNewFile" },
+    opts = {} },
 }

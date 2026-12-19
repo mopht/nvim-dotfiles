@@ -1,4 +1,4 @@
-local goto_preview_opts = { default_mappings = true }
+local goto_preview_opts = { default_mappings = false }
 
 return {
     { "folke/flash.nvim", lazy = true,

@@ -22,14 +22,14 @@
 - **补全**：`blink.cmp`、`friendly-snippets`
 - **格式化**：`conform.nvim`，使用 `stylua`、`nixfmt`，并回退到 LSP 格式化
 - **Treesitter**：`nvim-treesitter`、`tree-sitter-manager.nvim`、`rainbow-delimiters.nvim`
-- **Picker / 终端**：`snacks.nvim`（picker、terminal、explorer、scroll）
+- **Picker / 终端**：`snacks.nvim`（picker、terminal、explorer、scroll、words）
 - **UI**：`which-key.nvim`、`mini.statusline`、`mini.icons`、`dropbar.nvim`；消息与 cmdline 使用 Neovim UI2，通知使用 `snacks.nvim` notifier
 - **文件树 / 窗口导航**：`snacks.nvim` explorer、`oil.nvim`、`vim-tmux-navigator`
-- **编辑能力**：`flash.nvim`、`goto-preview`、`nvim-autopairs`、`better-escape`、`tabout`、`auto-save`、`mini.trailspace`、`todo-comments.nvim`、`guess-indent.nvim`；禅模式与聚焦变暗由 `snacks.nvim` 提供（`:ZenMode`、`:Twilight`）
+- **编辑能力**：`flash.nvim`、`goto-preview`、`nvim-autopairs`、`better-escape`、`tabout`、`mini.surround`、`mini.ai`、`auto-save`、`mini.trailspace`、`todo-comments.nvim`、`guess-indent.nvim`；禅模式与聚焦变暗由 `snacks.nvim` 提供（`:ZenMode`、`:Twilight`）
 - **语言插件**：`rustaceanvim`、`idris2-nvim`、`koka.nvim`、`moonbit.nvim`
 - **Git**：`gitsigns.nvim`
 - **诊断**：`trouble.nvim`
-- **调试**：`nvim-dap`，适配器由语言插件提供；不带默认键位，用 `:Dap*` 系列命令
+- **调试**：`nvim-dap` + `nvim-dap-view`，适配器由语言插件提供；支持 `<leader>d*` 快捷键与 `:Dap*` 系列命令
 - **任务运行器**：`overseer.nvim`，内置 bun 和 cabal 模板
 - **主题**：默认 `everforest`，可选 `tokyonight`、`catppuccin`、`onedark`
 - **GUI**：Neovide 设置
@@ -178,6 +178,10 @@ leader 键为 `<Space>`
 | `<leader>g` | 实时 grep |
 | `<leader>b` | 切换缓冲区 |
 | `<leader>hh` | 帮助标签 |
+| `<leader>sr` | 恢复上次搜索 |
+| `<leader>sd` | 搜索诊断 |
+| `<leader>ss` / `<leader>sS` | 文档 / 工作区 LSP 符号 |
+| `]]` / `[[` | 下 / 上一个同类引用（`snacks.words`） |
 | `<F8>` | 开关底部终端 |
 | `<leader>tn` | Nushell 浮窗 |
 | `<leader>tm` | Lazygit |
@@ -200,8 +204,22 @@ leader 键为 `<Space>`
 | `<leader>n` | 清除搜索高亮 |
 | `<leader>tt` | Todo 位置列表 |
 | `<leader>he` | Haskell 求值全部 |
+| `gsa` / `gsd` / `gsr` | 环绕添加 / 删除 / 替换（`mini.surround`） |
+| `]h` / `[h` | 下 / 上一个 Git 改动块 |
+| `<leader>hs` / `<leader>hr` | 暂存 / 重置当前改动块 |
+| `<leader>hS` / `<leader>hR` | 暂存 / 重置当前缓冲区 |
+| `<leader>hp` / `<leader>hb` / `<leader>hd` | 预览改动块 / 行级 Blame / Diff |
 
-`gr*` 与诊断跳转由 `nvim-lspconfig` 默认提供；`lua/plugins/lsp/core.lua` 只设置 server 命令与 `vim.diagnostic` 选项
+`gr*`、`K` 与诊断跳转由 Neovim / `nvim-lspconfig` 默认提供；`lua/plugins/lsp/core.lua` 只设置自定义 server 覆盖项与 `vim.diagnostic` 选项
+
+### 调试
+
+| 按键 | 说明 |
+| --- | --- |
+| `<leader>db` / `<leader>dB` | 开关断点 / 条件断点 |
+| `<leader>dc` / `<leader>dt` | 继续运行 / 终止调试 |
+| `<leader>do` / `<leader>di` / `<leader>dO` | 单步跳过 / 步入 / 步出 |
+| `<leader>dr` / `<leader>dv` | 开关 REPL / DAP 面板 |
 
 ### Trouble
 
@@ -255,14 +273,13 @@ leader 键为 `<Space>`
 - 新增 spec 后，下次启动会安装对应插件；`:PackUpdate` 也会执行构建钩子
 - `lz.n` 在 `lua/load/init.lua` 中加入，不在 `lua/plugins/` 里
 - 主题插件在任何其它插件加载之前被加载并应用
-- `blink.cmp` 在 `InsertEnter` 时加载；原生 matcher 在安装和每次更新后编译，缺失时在加载阶段重建
+- `blink.cmp` 在 `InsertEnter` 时加载；原生 matcher 由 `lua/load/install.lua` 的 `PackChanged` 钩子在安装和更新后编译
 - UI2 在 `init.lua` 中启用（`require("vim._core.ui2").enable()`），并设置 `cmdheight = 0`
 - 通知统一走 `vim.notify` -> `snacks.nvim` notifier
-- `:cd`、打开 `~/Project` 下的文件，以及保存 `.envrc`、`flake.nix`、`flake.lock` 或 `shell.nix` 后会异步重新加载 direnv，环境有变化时重启 LSP
+- `:cd`、打开 `~/Project` 下的文件，以及保存 `.envrc`、`flake.nix`、`flake.lock` 或 `shell.nix` 后会异步重新加载 direnv，环境有变化时重启 LSP（上述文件已排除出 `auto-save.nvim`）
 - 格式化为手动触发（`<leader>=`），`conform.nvim` 不在保存时运行
 - 已开启持久化撤销（`lua/config/options.lua` 中的 `undofile`）：撤销历史跨会话保留，存放在默认的 `undodir` 下
 - 共享依赖：`lua/plugins/lib/deps.lua`
 - 仓库工具配置：`.stylua.toml`、`.editorconfig`、`.luarc.json`
-- `oil.nvim` 是 eager 加载，所以 `nvim .` 与 `-` 都由 Oil 打开目录缓冲区；snacks 文件树（`<leader>e`）只负责编辑期开关，它的 `replace_netrw` 不会被触发
-- `K` 是单个全局映射，在调用时检查是否有客户端附着，因此 help / man 缓冲区里的原生 `K` 不受影响
-- 插入模式下 `<Tab>`：补全菜单打开时归 `blink.cmp`，否则由 `tabout` 跳出右括号——blink 会重放它在安装自己键位时记录下的非 blink 映射
+- `oil.nvim` 是 eager 加载，所以 `nvim .` 与 `-` 都由 Oil 打开目录缓冲区；snacks 文件树（`<leader>e`）关闭了 `explorer.enabled` 跳过 `BufEnter` 钩子，只负责编辑期手动开关
+- 插入模式下 `<Tab>`：补全菜单打开时归 `blink.cmp`，在代码片段内优先跳转占位符，否则回退给 `tabout` 跳出右括号

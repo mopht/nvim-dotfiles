@@ -1,7 +1,13 @@
 return {
+    -- Dependency of idris2-nvim; loaded lazily on Idris2 buffers.
+    { "MunifTanjim/nui.nvim", lazy = true, ft = { "idris2", "lidris2" } },
+
     -- The module is `idris2`, not `idris2-nvim`
     { "ShinKage/idris2-nvim", lazy = true, ft = { "idris2", "lidris2" },
-    main = "idris2", opts = {} },
+    config = function()
+        require("lz.n").trigger_load("nui.nvim")
+        require("idris2").setup({})
+    end },
 
     { "syaiful6/koka.nvim", lazy = true, ft = "koka" },
 

@@ -22,14 +22,14 @@ Maintaining a capable development environment at low complexity takes priority, 
 - **Completion**: `blink.cmp`, `friendly-snippets`
 - **Formatting**: `conform.nvim` with `stylua`, `nixfmt` and LSP fallback
 - **Treesitter**: `nvim-treesitter`, `tree-sitter-manager.nvim`, `rainbow-delimiters.nvim`
-- **Picker / terminal**: `snacks.nvim` (picker, terminal, explorer, scroll)
+- **Picker / terminal**: `snacks.nvim` (picker, terminal, explorer, scroll, words)
 - **UI**: `which-key.nvim`, `mini.statusline`, `mini.icons`, `dropbar.nvim`; messages and cmdline via Neovim UI2, notifications via the `snacks.nvim` notifier
 - **Explorer / navigation**: `snacks.nvim` explorer, `oil.nvim`, `vim-tmux-navigator`
-- **Editing**: `flash.nvim`, `goto-preview`, `nvim-autopairs`, `better-escape`, `tabout`, `auto-save`, `mini.trailspace`, `todo-comments.nvim`, `guess-indent.nvim`; zen mode and focus dimming via `snacks.nvim` (`:ZenMode`, `:Twilight`)
+- **Editing**: `flash.nvim`, `goto-preview`, `nvim-autopairs`, `better-escape`, `tabout`, `mini.surround`, `mini.ai`, `auto-save`, `mini.trailspace`, `todo-comments.nvim`, `guess-indent.nvim`; zen mode and focus dimming via `snacks.nvim` (`:ZenMode`, `:Twilight`)
 - **Language plugins**: `rustaceanvim`, `idris2-nvim`, `koka.nvim`, `moonbit.nvim`
 - **Git**: `gitsigns.nvim`
 - **Diagnostics**: `trouble.nvim`
-- **Debugging**: `nvim-dap`, adapters come from the language plugins; no default keymaps, use the `:Dap*` commands
+- **Debugging**: `nvim-dap` + `nvim-dap-view`, adapters come from the language plugins; `<leader>d*` keymaps and `:Dap*` commands
 - **Task runner**: `overseer.nvim` with bun and cabal templates
 - **Colorschemes**: `everforest` (default), `tokyonight`, `catppuccin`, `onedark`
 - **GUI**: Neovide settings
@@ -178,6 +178,10 @@ The leader key is `<Space>`
 | `<leader>g` | Live Grep |
 | `<leader>b` | Find Buffers |
 | `<leader>hh` | Help Tags |
+| `<leader>sr` | Resume Search |
+| `<leader>sd` | Diagnostics Picker |
+| `<leader>ss` / `<leader>sS` | LSP Document / Workspace Symbols |
+| `]]` / `[[` | Next / Prev Reference (`snacks.words`) |
 | `<F8>` | Toggle bottom terminal |
 | `<leader>tn` | Nushell float |
 | `<leader>tm` | Lazygit |
@@ -200,8 +204,22 @@ The leader key is `<Space>`
 | `<leader>n` | Clear search highlight |
 | `<leader>tt` | Todo location list |
 | `<leader>he` | Haskell evaluate all |
+| `gsa` / `gsd` / `gsr` | Surround add / delete / replace (`mini.surround`) |
+| `]h` / `[h` | Next / previous git hunk |
+| `<leader>hs` / `<leader>hr` | Stage / reset git hunk |
+| `<leader>hS` / `<leader>hR` | Stage / reset buffer |
+| `<leader>hp` / `<leader>hb` / `<leader>hd` | Preview hunk / blame line / diff this |
 
-The `gr*` and diagnostic motions are `nvim-lspconfig` defaults; `lua/plugins/lsp/core.lua` only sets server commands and `vim.diagnostic` options
+The `gr*`, `K`, and diagnostic motions are Neovim / `nvim-lspconfig` defaults; `lua/plugins/lsp/core.lua` only sets custom server overrides and `vim.diagnostic` options
+
+### Debug
+
+| Key | Description |
+| --- | --- |
+| `<leader>db` / `<leader>dB` | Toggle / conditional breakpoint |
+| `<leader>dc` / `<leader>dt` | Continue / terminate |
+| `<leader>do` / `<leader>di` / `<leader>dO` | Step over / into / out |
+| `<leader>dr` / `<leader>dv` | Toggle REPL / DAP view |
 
 ### Trouble
 
@@ -255,14 +273,13 @@ The `gr*` and diagnostic motions are `nvim-lspconfig` defaults; `lua/plugins/lsp
 - New specs are installed on the next start; `:PackUpdate` also runs the build hooks
 - `lz.n` is added in `lua/load/init.lua` and is not listed under `lua/plugins/`
 - The theme plugin is loaded and applied before `lz.n` loads anything else
-- `blink.cmp` loads on `InsertEnter`; its native matcher is built on install and after every update, and rebuilt at load when missing
+- `blink.cmp` loads on `InsertEnter`; its native matcher is built on install and after every update by the `PackChanged` hook in `lua/load/install.lua`
 - UI2 is enabled in `init.lua` (`require("vim._core.ui2").enable()`) with `cmdheight = 0`
 - Notifications go through `vim.notify` -> `snacks.nvim` notifier
-- direnv is reloaded asynchronously on `:cd`, when opening files under `~/Project`, and after saving `.envrc`, `flake.nix`, `flake.lock` or `shell.nix`; LSP restarts when the environment changes
+- direnv is reloaded asynchronously on `:cd`, when opening files under `~/Project`, and after saving `.envrc`, `flake.nix`, `flake.lock` or `shell.nix` (excluded from `auto-save.nvim`); LSP restarts when the environment changes
 - Formatting is manual (`<leader>=`); `conform.nvim` does not format on save
 - Persistent undo is on (`undofile` in `lua/config/options.lua`): undo history survives restarts and lives in the default `undodir`
 - Shared dependencies: `lua/plugins/lib/deps.lua`
 - Repo tooling: `.stylua.toml`, `.editorconfig`, `.luarc.json`
-- `oil.nvim` is eager, so `nvim .` and `-` both open a directory buffer with Oil; the snacks explorer (`<leader>e`) is the in-editor toggle and its `replace_netrw` never fires
-- `K` is one global mapping that checks attached clients at call time, so help and man buffers keep their native `K`
-- In insert mode `<Tab>` belongs to `blink.cmp` while the menu is open; otherwise `tabout` leaves the closing bracket, because blink replays the non-blink mapping it recorded when it installed its own
+- `oil.nvim` is eager, so `nvim .` and `-` both open a directory buffer with Oil; the snacks explorer (`<leader>e`) has `explorer.enabled = false` so it skips the `BufEnter` hook and acts only as the in-editor toggle
+- In insert mode `<Tab>` belongs to `blink.cmp` while the menu is open, advances snippet placeholders when inside a snippet, and otherwise falls back to `tabout`

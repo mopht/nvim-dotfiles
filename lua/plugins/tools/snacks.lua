@@ -29,14 +29,21 @@ local snacks_opts = {
             easing = "linear",
         },
     },
+    -- Oil owns directory buffers; keep explorer's BufEnter hook off (`<leader>e` still opens it).
     explorer = {
-        enabled = true,
-        replace_netrw = true,
+        enabled = false,
+        replace_netrw = false,
     },
     bigfile = { enabled = true },
-    quickfile = { enabled = true },
-    image = { enabled = true },
+    -- Off so startup does not force an early redraw alongside config/treesitter.lua.
+    quickfile = { enabled = false },
+    -- Keep image buffers via BufReadCmd, skip BufReadPre scan of queries/*/images.scm.
+    image = {
+        enabled = true,
+        doc = { enabled = false },
+    },
     lazygit = { enabled = true },
+    words = { enabled = true },
     indent = {
         enabled = true,
         scope = { enabled = true },
@@ -119,19 +126,23 @@ local function focus_commands()
 end
 
 return {
-    { "folke/snacks.nvim", lazy = true,
-    event = { "BufReadPre" },
-    cmd = { "ZenMode", "Twilight", "TwilightEnable", "TwilightDisable" },
+    { "folke/snacks.nvim", lazy = false, priority = 1000,
     keys = {
-        { "<leader>e",       action = function() require("snacks").explorer() end,       desc = "Toggle explorer" },
-        { "<leader><space>", action = function() require("snacks").picker.smart() end,   desc = "Smart Find Files" },
-        { "<leader>f",       action = function() require("snacks").picker.files() end,   desc = "Find Files" },
-        { "<leader>g",       action = function() require("snacks").picker.grep() end,    desc = "Live Grep" },
-        { "<leader>b",       action = function() require("snacks").picker.buffers() end, desc = "Find Buffers" },
-        { "<leader>hh",      action = function() require("snacks").picker.help() end,    desc = "Help Tags" },
+        { "<leader>e",       action = function() require("snacks").explorer() end,                    desc = "Toggle explorer" },
+        { "<leader><space>", action = function() require("snacks").picker.smart() end,                desc = "Smart Find Files" },
+        { "<leader>f",       action = function() require("snacks").picker.files() end,                desc = "Find Files" },
+        { "<leader>g",       action = function() require("snacks").picker.grep() end,                 desc = "Live Grep" },
+        { "<leader>b",       action = function() require("snacks").picker.buffers() end,              desc = "Find Buffers" },
+        { "<leader>hh",      action = function() require("snacks").picker.help() end,                 desc = "Help Tags" },
+        { "<leader>sr",      action = function() require("snacks").picker.resume() end,               desc = "Resume Search" },
+        { "<leader>sd",      action = function() require("snacks").picker.diagnostics() end,          desc = "Diagnostics" },
+        { "<leader>ss",      action = function() require("snacks").picker.lsp_symbols() end,          desc = "LSP Symbols" },
+        { "<leader>sS",      action = function() require("snacks").picker.lsp_workspace_symbols() end, desc = "Workspace Symbols" },
+        { "]]",              action = function() require("snacks").words.jump(vim.v.count1) end,      desc = "Next Reference" },
+        { "[[",              action = function() require("snacks").words.jump(-vim.v.count1) end,     desc = "Prev Reference" },
         { "<F8>",            action = function() require("snacks").terminal.toggle(nil, { win = { position = "bottom", height = 9 } }) end, desc = "Toggle terminal" },
         { "<leader>tn",      action = function() require("snacks").terminal.toggle("nu", { win = { position = "float", width = 0.8, height = 0.8 } }) end, desc = "Nushell" },
-        { "<leader>tm",      action = function() require("snacks").lazygit() end, desc = "Lazygit" },
+        { "<leader>tm",      action = function() require("snacks").lazygit() end,                     desc = "Lazygit" },
     },
     opts = snacks_opts,
     config = focus_commands },

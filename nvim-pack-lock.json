@@ -72,6 +72,10 @@
       "rev": "c368ae2c6cc6b58a598adcee2cbfc36d341053f2",
       "src": "https://github.com/lumen-oss/lz.n"
     },
+    "mini.ai": {
+      "rev": "813d10a43d5d4eda4816e6a27eb6bf6250f75ea8",
+      "src": "https://github.com/nvim-mini/mini.ai"
+    },
     "mini.icons": {
       "rev": "eab3e692d796d78ea6ffc978d8a380ff26fcf4e3",
       "src": "https://github.com/echasnovski/mini.icons"
@@ -79,6 +83,10 @@
     "mini.statusline": {
       "rev": "d7133a9a244a8d93ccee42ff37fb9499af5956fb",
       "src": "https://github.com/nvim-mini/mini.statusline"
+    },
+    "mini.surround": {
+      "rev": "77f376bdebb3440ad13bc40b48062b29bccb7577",
+      "src": "https://github.com/nvim-mini/mini.surround"
     },
     "mini.trailspace": {
       "rev": "8bcd13b6d54d4c018982fea53e483937247d593b",
@@ -103,6 +111,10 @@
     "nvim-dap": {
       "rev": "cfa2d58f4537aca6ca83e2de1a0d9f1491121264",
       "src": "https://github.com/mfussenegger/nvim-dap"
+    },
+    "nvim-dap-view": {
+      "rev": "e5a14a9dbbf8ffe53b590adcc097a8e7f3dd4d60",
+      "src": "https://github.com/igorlfs/nvim-dap-view"
     },
     "nvim-lspconfig": {
       "rev": "d8d2fda7aae57030452ce8cd6e770b1eb704514e",

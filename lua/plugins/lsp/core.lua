@@ -1,14 +1,14 @@
--- LSP servers: name -> vim.lsp.config() overrides. Servers not listed keep
+-- LSP servers: name -> vim.lsp.config() overrides. Empty tables keep
 -- nvim-lspconfig's defaults.
 --
 -- haskell-language-server is started by haskell-tools.nvim (ftplugin). Do not
 -- enable it here: the second client starts without --lsp and exits.
+-- idris2-lsp is started by idris2-nvim; moonbit-lsp is started by moonbit.nvim.
 local servers = {
-    clangd = { cmd = { "clangd" }, filetypes = { "cpp", "c++", "c" } },
-    nixd = { cmd = { "nixd" }, filetypes = { "nix" } },
-    lua_ls = { cmd = { "lua-language-server" }, filetypes = { "lua" } },
-    -- MoonBit: moonbit.nvim registers its own "moonbit-lsp" config (setup in
-    -- lua/plugins/language/languages.lua); do not redefine it here.
+    clangd = {},
+    nixd = {},
+    lua_ls = {},
+    ts_ls = {},
     -- ["scheme-lsp"] = {
     --     cmd = { "scheme-langserver", "-m", "disable" }, -- workaround: 2.0.3 thread-pool bug fixed in 2.1.10
     --     filetypes = { "scheme" },
@@ -18,18 +18,8 @@ local servers = {
     --     end,
     -- },
     ["scheme-lsp"] = {
-        cmd = { "guile-lsp-server"},
-        filetypes = { "scheme" }
-    },
-    tslsp = {
-        cmd = { "typescript-language-server", "--stdio" },
-        filetypes = { "typescript" },
-        root_markers = { "tsconfig.json", "package.json", ".git" },
-    },
-    idris2_lsp = {
-        cmd = { "idris2-lsp" },
-        filetypes = { "idris2" },
-        root_markers = { ".ipkg", ".git" },
+        cmd = { "guile-lsp-server" },
+        filetypes = { "scheme" },
     },
     prolog_ls = {
         cmd = {
@@ -51,7 +41,9 @@ return {
         })
 
         for name, overrides in pairs(servers) do
-            vim.lsp.config(name, overrides)
+            if next(overrides) ~= nil then
+                vim.lsp.config(name, overrides)
+            end
             vim.lsp.enable(name)
         end
     end },

@@ -9,9 +9,9 @@ local M = {}
 local MAX_LINES = 10000
 
 function M.setup_folds()
-    vim.wo.foldmethod = "expr"
-    vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-    vim.wo.foldlevel = 99
+    vim.opt.foldmethod = "expr"
+    vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+    vim.opt.foldlevel = 99
 end
 
 function M.auto_highlight()

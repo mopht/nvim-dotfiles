@@ -1,9 +1,9 @@
 -- nvim-treesitter (main branch), no setup() call needed.
 -- Highlight, indent and folds: lua/config/treesitter.lua.
 return {
-    { "nvim-treesitter/nvim-treesitter", lazy = true,
-    event = "BufReadPost",
-    cmd = { "TSInstall", "TSInstallFromGrammar", "TSUpdate", "TSUninstall", "TSLog" } },
+    -- nvim-treesitter (main) does not support lazy-loading; keep it eager so
+    -- queries and indentexpr are available on the first buffer's FileType event.
+    { "nvim-treesitter/nvim-treesitter", lazy = false },
 
     { "romus204/tree-sitter-manager.nvim", lazy = true,
     ft = "haskell",

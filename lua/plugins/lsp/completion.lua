@@ -3,8 +3,8 @@ local blink_opts = {
         ['<C-e>'] = { 'hide', 'fallback' },
         ['<CR>'] = { 'accept', 'fallback' },
 
-        ['<Tab>'] = { 'select_next', 'fallback' },
-        ['<S-Tab>'] = { 'select_prev', 'fallback' },
+        ['<Tab>'] = { 'select_next', 'snippet_forward', 'fallback' },
+        ['<S-Tab>'] = { 'select_prev', 'snippet_backward', 'fallback' },
 
         ['<Up>'] = { 'select_prev', 'fallback' },
         ['<Down>'] = { 'select_next', 'fallback' },
@@ -36,21 +36,10 @@ local blink_opts = {
 }
 
 return {
+    -- Native matcher is built by the PackChanged hook in lua/load/install.lua.
     { "saghen/blink.cmp", lazy = true,
     event = "InsertEnter", cmd = { "BlinkCmp" },
-    -- build the native matcher before setup; a no-op when the library is current
-    config = function()
-        local cmp = require("blink.cmp")
-        -- pwait returns (ok, err) instead of throwing; on failure keep the Lua
-        -- implementation. blink.lib.Task does not annotate pwait.
-        ---@diagnostic disable-next-line: undefined-field
-        local done, err = cmp.build():pwait()
-        if not done then
-            vim.notify("blink.cmp: native build failed, using the Lua fallback: " .. tostring(err),
-                       vim.log.levels.WARN)
-        end
-        cmp.setup(blink_opts)
-    end },
+    opts = blink_opts },
 
     { "rafamadriz/friendly-snippets", lazy = true,
     event = { "InsertEnter" } },

@@ -1,3 +1,11 @@
+-- Files that trigger async direnv + LSP reloads on BufWritePost (config/direnv.lua)
+local DIRENV_FILES = {
+    [".envrc"] = true,
+    ["flake.nix"] = true,
+    ["flake.lock"] = true,
+    ["shell.nix"] = true,
+}
+
 return {
     { "nvim-mini/mini.trailspace", lazy = true,
     event = { "BufEnter" }, opts = {},
@@ -17,7 +25,11 @@ return {
     opts = {
         condition = function(buf)
             local bo = vim.bo[buf]
-            return bo.buftype == "" and bo.filetype ~= "gitcommit"
+            if bo.buftype ~= "" or bo.filetype == "gitcommit" then
+                return false
+            end
+            local base = vim.fs.basename(vim.api.nvim_buf_get_name(buf))
+            return not DIRENV_FILES[base]
         end,
     } },
 }
