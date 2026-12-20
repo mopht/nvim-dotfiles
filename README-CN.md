@@ -39,14 +39,15 @@ nix flake update
 
 ```text
 .
-├── flake.nix                  # mnw 封装、插件清单、extraBinPath、devMode
+├── flake.nix                  # flake inputs、packages（default / dev）与 devShell
+├── neovim.nix                 # mnw 封装、插件清单、extraBinPath、devMode
 ├── flake.lock
 ├── init.lua                   # 入口 -> require("config")
 ├── ftplugin/haskell.lua
 └── lua/
     ├── config/                # init、options、keymaps、highlights、direnv、treesitter、neovide
     ├── load/                  # 扫描插件 spec（registry）、转 lz.n（spec）、启动编排（init）
-    └── plugins/               # 按分类放 spec（editor、language、lib、lsp、navigation、tools、treesitter、ui）
+    └── plugins/               # 按分类放 spec（editor、language、lsp、tools、ui）
 ```
 
 加一个插件：

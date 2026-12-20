@@ -21,6 +21,7 @@ local function apply_italics()
 end
 
 vim.api.nvim_create_autocmd({ "ColorScheme" }, {
+    group = vim.api.nvim_create_augroup("CustomItalics", { clear = true }),
     callback = apply_italics,
     desc = "keep the custom italic groups across colorscheme switches",
 })

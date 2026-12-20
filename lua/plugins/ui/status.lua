@@ -70,6 +70,8 @@ local statusline_opts = {
 }
 
 return {
+    { "echasnovski/mini.icons", lazy = false, priority = 100, opts = {} },
+
     -- default is 32 ms, which rebuilds the breadcrumbs on nearly every cursor
     -- move while scrolling; 100 ms only delays updates during held-down keys
     { "Bekaboo/dropbar.nvim", lazy = false,

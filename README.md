@@ -39,14 +39,15 @@ nix flake update
 
 ```text
 .
-├── flake.nix                  # mnw wrapper, plugin list, extraBinPath, devMode
+├── flake.nix                  # flake inputs, packages (default / dev), devShell
+├── neovim.nix                 # mnw wrapper, plugin list, extraBinPath, devMode
 ├── flake.lock
 ├── init.lua                   # entry point -> require("config")
 ├── ftplugin/haskell.lua
 └── lua/
     ├── config/                # init, options, keymaps, highlights, direnv, treesitter, neovide
     ├── load/                  # spec discovery (registry), lz.n adapter (spec), bootstrap (init)
-    └── plugins/               # specs grouped by category (editor, language, lib, lsp, navigation, tools, treesitter, ui)
+    └── plugins/               # specs grouped by category (editor, language, lsp, tools, ui)
 ```
 
 Adding a plugin takes two places:

@@ -9,14 +9,6 @@ local servers = {
     nixd = {},
     lua_ls = {},
     ts_ls = {},
-    -- ["scheme-lsp"] = {
-    --     cmd = { "scheme-langserver", "-m", "disable" }, -- workaround: 2.0.3 thread-pool bug fixed in 2.1.10
-    --     filetypes = { "scheme" },
-    --     root_dir = function(bufnr, cb)
-    --         local root = vim.fs.root(bufnr, { ".akku", "Akku.manifest", ".git" })
-    --         cb(root or vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)))
-    --     end,
-    -- },
     ["scheme-lsp"] = {
         cmd = { "guile-lsp-server" },
         filetypes = { "scheme" },

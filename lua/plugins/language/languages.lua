@@ -16,7 +16,7 @@ return {
         vim.keymap.set("n", "<leader>he", "<cmd>Haskell hls evalAll<cr>", { desc = "Haskell evaluate all" })
     end },
 
-    { "mrcjkb/rustaceanvim", lazy = false },
+    -- rustaceanvim is loaded via flake.nix plugins.start and self-configures via ftplugin.
 
     { "moonbit-community/moonbit.nvim", lazy = true,
     ft = "moonbit",

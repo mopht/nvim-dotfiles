@@ -20,4 +20,12 @@ return {
         { "gP",  mode = "n", action = function() require("goto-preview").close_all_win() end,                desc = "Close All Previews" },
     },
     opts = goto_preview_opts },
+
+    { "christoomey/vim-tmux-navigator", lazy = true,
+    keys = {
+        { "<C-h>", desc = "Window left" },
+        { "<C-j>", desc = "Window down" },
+        { "<C-k>", desc = "Window up" },
+        { "<C-l>", desc = "Window right" },
+    } },
 }

@@ -12,7 +12,7 @@ function M.module_of(p)
 end
 
 local function notify(p, msg, level)
-    vim.notify(("pack: %s %s"):format(p.name, msg), level or vim.log.levels.ERROR)
+    vim.notify(("load: %s %s"):format(p.name, msg), level or vim.log.levels.ERROR)
 end
 
 -- opts = {...} is shorthand for require(main).setup(opts)
@@ -81,24 +81,19 @@ local function after(p)
     end
 end
 
--- lz.n spec: lazy specs carry their triggers and load on demand, eager
--- specs carry none and are loaded by lz.n.load() right away
+-- Convert a lazy spec into an lz.n spec (loaded on demand from mnw's opt/).
 function M.to_lz(p)
     local s = { p.name }
 
-    if p.lazy then
-        s.keys = p.keys and to_lz_keys(p.keys) or nil
-        for _, field in ipairs(TRIGGER_FIELDS) do
-            s[field] = p[field]
-        end
-        if not M.has_trigger(p) then
-            notify(p, "is lazy but has no trigger, so it loads at startup", vim.log.levels.WARN)
-        end
+    s.keys = p.keys and to_lz_keys(p.keys) or nil
+    for _, field in ipairs(TRIGGER_FIELDS) do
+        s[field] = p[field]
+    end
+    if not M.has_trigger(p) then
+        notify(p, "is lazy but has no trigger, so it loads at startup", vim.log.levels.WARN)
     end
 
-    -- eager load order, higher first
-    s.priority = p.priority
-    s.after    = after(p)
+    s.after = after(p)
     return s
 end
 
