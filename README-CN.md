@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-本仓库为个人 Neovim 配置，插件由 Neovim 原生 `vim.pack` 安装与管理，懒加载由 `lz.n` 提供
+本仓库为个人 Neovim 配置，插件与依赖由 Nix（`mnw`）声明式打包，懒加载由 `lz.n` 提供
 
 ## 🎯 设计理念
 
@@ -17,11 +17,11 @@
 
 ## ✨ 功能
 
-- **插件管理**：`vim.pack` + `lz.n`
+- **插件管理**：`mnw`（Nix）+ `lz.n`
 - **LSP**：`nvim-lspconfig` 配一张 `vim.lsp.config` / `vim.lsp.enable` 覆盖表，搭配 `lazydev.nvim` 与 `haskell-tools.nvim`
-- **补全**：`blink.cmp`、`friendly-snippets`
+- **补全**：`blink.cmp`（使用 nixpkgs 预编译的 Rust matcher）、`friendly-snippets`
 - **格式化**：`conform.nvim`，使用 `stylua`、`nixfmt`，并回退到 LSP 格式化
-- **Treesitter**：`nvim-treesitter`、`tree-sitter-manager.nvim`、`rainbow-delimiters.nvim`
+- **Treesitter**：`nvim-treesitter.withAllGrammars`、`rainbow-delimiters.nvim`
 - **Picker / 终端**：`snacks.nvim`（picker、terminal、explorer、scroll、words）
 - **UI**：`which-key.nvim`、`mini.statusline`、`mini.icons`、`dropbar.nvim`；消息与 cmdline 使用 Neovim UI2，通知使用 `snacks.nvim` notifier
 - **文件树 / 窗口导航**：`snacks.nvim` explorer、`oil.nvim`、`vim-tmux-navigator`
@@ -37,45 +37,28 @@
 
 ## ⚙️ 环境要求
 
-- **Neovim >= 0.12.4**（`vim.pack`）
-- `git`
-- `ripgrep`、`fd`，供 picker 使用
+- 启用 Flakes 的 **Nix**
 - 一个 Nerd Font
-- `cargo`，用于编译 `blink.cmp` 的原生 matcher
-- 可选：`direnv`（项目环境）、`lazygit`、`nushell`，以及供 overseer 模板使用的 `bun`、`cabal`
+- 已内置在 `flake.nix`（`extraBinPath`）：`ripgrep`、`fd`、`stylua`、`nixfmt`、`lua-language-server`、`nixd`
+- 可选 / 由项目 devShell（`direnv`）提供：`haskell-language-server`、`clangd`、`idris2-lsp`、`swipl`、`moon-lsp`、`guile-lsp-server`、`typescript-language-server`、`lazygit`、`nushell`、`bun`、`cabal`
 
-LSP server 在 `lua/plugins/lsp/core.lua` 中声明；可执行文件需在 `PATH` 中：
-
-- Haskell：`ghcup`、`haskell-language-server`
-- C/C++：`clangd`
-- Idris2：`idris2-lsp`
-- Prolog：`swipl`
-- Nix：`nixd`
-- MoonBit：`moon`、`moon-lsp`
-- Scheme：`guile-lsp-server`
-- TypeScript：`typescript-language-server`
-- Lua：`lua-language-server`
-- 格式化：`stylua`、`nixfmt`
-
-## 📦 安装
+## 📦 使用方式
 
 ```bash
-mv ~/.config/nvim ~/.config/nvim.bak
-git clone git@github.com:MoYu-CL/nvim-dotfiles.git ~/.config/nvim
-nvim
+# 直接运行（纯 Nix store 配置）
+nix run
+
+# 构建到 ./result/bin/nvim
+nix build
+
+# 开发模式：直接读取 ~/.config/nvim 下的 Lua，改配置免重建
+nix run .#dev
+# 或进入 devShell，将 dev 模式 nvim 放入 PATH
+nix develop
+
+# 更新插件与 nixpkgs
+nix flake update
 ```
-
-首次启动时 `vim.pack` 会安装缺失插件，解析后的版本记录在 `nvim-pack-lock.json`。首次启动还会编译 `blink.cmp` 的原生 fuzzy matcher
-
-常用命令：
-
-```vim
-:PackUpdate          " 更新全部插件
-:PackUpdate <name>   " 更新单个插件
-:PackClean           " 删除 registry 中没有的插件
-```
-
-`:PackClean` 会删除所有不在 registry 里的插件，并重写 `nvim-pack-lock.json`；执行后请检查它报告的删除列表。
 
 ## 📁 目录结构
 
@@ -87,8 +70,9 @@ nvim
 ├── .stylua.toml
 ├── README.md
 ├── README-CN.md
+├── flake.nix
+├── flake.lock
 ├── init.lua
-├── nvim-pack-lock.json
 ├── ftplugin/
 │   └── haskell.lua
 └── lua/
@@ -101,7 +85,6 @@ nvim
     │   └── treesitter.lua
     ├── load/
     │   ├── init.lua
-    │   ├── install.lua
     │   ├── registry.lua
     │   └── spec.lua
     └── plugins/
@@ -158,9 +141,9 @@ spec 字段：
 - `colorscheme`：启动主题，同时作为 `:colorscheme <name>` 的触发器
 - 带 `action` 的 `keys`：插件加载后绑定该映射
 
-`lua/load/init.lua` 先把 `lz.n` 加入 runtimepath，用 `vim.pack` 登记全部插件但不加载，应用主题，然后把 spec 交给 `lz.n`：eager spec 立即加载，lazy spec 注册触发器
+`flake.nix` 通过 `mnw` 管理全部插件：eager 插件放进 `plugins.start`，lazy 插件放进 `plugins.opt`。`lua/load/init.lua` 先应用主题，再按优先级执行 eager 配置，最后将 lazy spec 交给 `lz.n`：
 
-- `lua/load/install.lua`：登记插件、构建钩子、`:PackUpdate`、`:PackClean`
+- `flake.nix` / `flake.lock`：插件来源、treesitter 语法解析器、`extraBinPath` 与 `devMode`
 - `lua/load/registry.lua`：spec 发现
 - `lua/load/spec.lua`：把 registry spec 转成 `lz.n` spec，执行 `opts` 与 `config`
 - `lua/config/treesitter.lua`：高亮、缩进与折叠
@@ -268,12 +251,11 @@ leader 键为 `<Space>`
 
 ## 备注
 
-- 插件安装位置：`stdpath("data")/site/pack/core/opt/`
-- 版本锁定在 `nvim-pack-lock.json`
-- 新增 spec 后，下次启动会安装对应插件；`:PackUpdate` 也会执行构建钩子
-- `lz.n` 在 `lua/load/init.lua` 中加入，不在 `lua/plugins/` 里
-- 主题插件在任何其它插件加载之前被加载并应用
-- `blink.cmp` 在 `InsertEnter` 时加载；原生 matcher 由 `lua/load/install.lua` 的 `PackChanged` 钩子在安装和更新后编译
+- 插件与 treesitter 语法解析器均由 Nix（`flake.nix` / `flake.lock`）通过 `mnw` 打包
+- 不在 `nixpkgs` 中的插件（`everforest-nvim`、`moonbit.nvim`、`koka.nvim`）以 `flake = false` input 引入并用 `vimUtils.buildVimPlugin` 打包
+- 使用 `nix run .#dev`（或 `nix develop`）可直接热编辑 `~/.config/nvim` 下的 Lua 无需重建
+- 主题插件在任何其它插件配置执行之前完成应用
+- `blink.cmp` 在 `InsertEnter` 时加载，直接使用 `nixpkgs` 预编译的 Rust fuzzy matcher
 - UI2 在 `init.lua` 中启用（`require("vim._core.ui2").enable()`），并设置 `cmdheight = 0`
 - 通知统一走 `vim.notify` -> `snacks.nvim` notifier
 - `:cd`、打开 `~/Project` 下的文件，以及保存 `.envrc`、`flake.nix`、`flake.lock` 或 `shell.nix` 后会异步重新加载 direnv，环境有变化时重启 LSP（上述文件已排除出 `auto-save.nvim`）

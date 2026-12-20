@@ -36,7 +36,7 @@ local blink_opts = {
 }
 
 return {
-    -- Native matcher is built by the PackChanged hook in lua/load/install.lua.
+    -- Native Rust fuzzy matcher is prebuilt by nixpkgs (vimPlugins.blink-cmp).
     { "saghen/blink.cmp", lazy = true,
     event = "InsertEnter", cmd = { "BlinkCmp" },
     opts = blink_opts },

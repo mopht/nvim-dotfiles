@@ -5,7 +5,10 @@
 
 local M = {}
 
-local root = vim.fn.stdpath("config") .. "/lua/plugins"
+local root = assert(
+    vim.api.nvim_get_runtime_file("lua/plugins", false)[1],
+    "load.registry: cannot find lua/plugins on runtimepath"
+)
 
 -- sort entries so the load order is stable
 local function sorted_entries(path)

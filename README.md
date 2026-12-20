@@ -2,7 +2,7 @@
 
 English | [简体中文](README-CN.md)
 
-Personal Neovim configuration built on the native `vim.pack` plugin manager, with lazy loading via `lz.n`
+Personal Neovim configuration wrapped with Nix (`mnw`), with lazy loading via `lz.n`
 
 ## 🎯 Design Philosophy
 
@@ -17,11 +17,11 @@ Maintaining a capable development environment at low complexity takes priority, 
 
 ## ✨ Features
 
-- **Plugin management**: `vim.pack` + `lz.n`
+- **Plugin management**: `mnw` (Nix) + `lz.n`
 - **LSP**: `nvim-lspconfig` with `vim.lsp.config` / `vim.lsp.enable`, `lazydev.nvim`, `haskell-tools.nvim`
-- **Completion**: `blink.cmp`, `friendly-snippets`
+- **Completion**: `blink.cmp` (prebuilt Rust matcher from nixpkgs), `friendly-snippets`
 - **Formatting**: `conform.nvim` with `stylua`, `nixfmt` and LSP fallback
-- **Treesitter**: `nvim-treesitter`, `tree-sitter-manager.nvim`, `rainbow-delimiters.nvim`
+- **Treesitter**: `nvim-treesitter.withAllGrammars`, `rainbow-delimiters.nvim`
 - **Picker / terminal**: `snacks.nvim` (picker, terminal, explorer, scroll, words)
 - **UI**: `which-key.nvim`, `mini.statusline`, `mini.icons`, `dropbar.nvim`; messages and cmdline via Neovim UI2, notifications via the `snacks.nvim` notifier
 - **Explorer / navigation**: `snacks.nvim` explorer, `oil.nvim`, `vim-tmux-navigator`
@@ -37,45 +37,28 @@ Maintaining a capable development environment at low complexity takes priority, 
 
 ## ⚙️ Requirements
 
-- **Neovim >= 0.12.4** (`vim.pack`)
-- `git`
-- `ripgrep`, `fd` for the picker
+- **Nix** with flakes enabled
 - A Nerd Font
-- `cargo` for the `blink.cmp` native matcher
-- Optional: `direnv` for project environments, `lazygit`, `nushell`, `bun` and `cabal` for the overseer templates
+- Bundled in `flake.nix` (`extraBinPath`): `ripgrep`, `fd`, `stylua`, `nixfmt`, `lua-language-server`, `nixd`
+- Optional / project devShell (`direnv`): `haskell-language-server`, `clangd`, `idris2-lsp`, `swipl`, `moon-lsp`, `guile-lsp-server`, `typescript-language-server`, `lazygit`, `nushell`, `bun`, `cabal`
 
-LSP servers are declared in `lua/plugins/lsp/core.lua`; their executables must be on `PATH`:
-
-- Haskell: `ghcup`, `haskell-language-server`
-- C/C++: `clangd`
-- Idris2: `idris2-lsp`
-- Prolog: `swipl`
-- Nix: `nixd`
-- MoonBit: `moon`, `moon-lsp`
-- Scheme: `guile-lsp-server`
-- TypeScript: `typescript-language-server`
-- Lua: `lua-language-server`
-- Formatting: `stylua`, `nixfmt`
-
-## 📦 Installation
+## 📦 Usage
 
 ```bash
-mv ~/.config/nvim ~/.config/nvim.bak
-git clone git@github.com:MoYu-CL/nvim-dotfiles.git ~/.config/nvim
-nvim
+# Run directly (pure Nix store config)
+nix run
+
+# Build to ./result/bin/nvim
+nix build
+
+# Dev mode: live-edit Lua files under ~/.config/nvim without rebuilding
+nix run .#dev
+# or enter devShell with dev-mode nvim on PATH
+nix develop
+
+# Update plugins & nixpkgs
+nix flake update
 ```
-
-On the first start `vim.pack` installs the missing plugins and records the resolved versions in `nvim-pack-lock.json`. The first start also builds the `blink.cmp` native fuzzy matcher
-
-Commands:
-
-```vim
-:PackUpdate          " update all plugins
-:PackUpdate <name>   " update one plugin
-:PackClean           " remove plugins missing from the registry
-```
-
-`:PackClean` deletes every plugin that is not in the registry and rewrites `nvim-pack-lock.json`; check the list it reports.
 
 ## 📁 Structure
 
@@ -87,8 +70,9 @@ Commands:
 ├── .stylua.toml
 ├── README.md
 ├── README-CN.md
+├── flake.nix
+├── flake.lock
 ├── init.lua
-├── nvim-pack-lock.json
 ├── ftplugin/
 │   └── haskell.lua
 └── lua/
@@ -101,7 +85,6 @@ Commands:
     │   └── treesitter.lua
     ├── load/
     │   ├── init.lua
-    │   ├── install.lua
     │   ├── registry.lua
     │   └── spec.lua
     └── plugins/
@@ -158,9 +141,9 @@ Spec fields:
 - `colorscheme`: startup theme and `:colorscheme <name>` trigger
 - `keys` with `action`: the mapping is bound after the plugin loads
 
-`lua/load/init.lua` puts `lz.n` on the runtimepath, registers every plugin with `vim.pack` without loading it, applies the theme, then hands the specs to `lz.n`: eager specs load immediately, lazy ones register their triggers
+`flake.nix` installs all plugins via `mnw`: eager plugins go in `plugins.start`, lazy plugins go in `plugins.opt`. `lua/load/init.lua` applies the theme, runs eager configs in priority order, and hands lazy specs to `lz.n`:
 
-- `lua/load/install.lua`: register plugins, build hooks, `:PackUpdate`, `:PackClean`
+- `flake.nix` / `flake.lock`: plugin sources, treesitter grammars, `extraBinPath`, and `devMode`
 - `lua/load/registry.lua`: spec discovery
 - `lua/load/spec.lua`: turn registry specs into `lz.n` specs and run `opts` / `config`
 - `lua/config/treesitter.lua`: highlight, indent and folds
@@ -268,12 +251,11 @@ The `gr*`, `K`, and diagnostic motions are Neovim / `nvim-lspconfig` defaults; `
 
 ## Notes
 
-- Plugins install to `stdpath("data")/site/pack/core/opt/`
-- Versions are pinned in `nvim-pack-lock.json`
-- New specs are installed on the next start; `:PackUpdate` also runs the build hooks
-- `lz.n` is added in `lua/load/init.lua` and is not listed under `lua/plugins/`
-- The theme plugin is loaded and applied before `lz.n` loads anything else
-- `blink.cmp` loads on `InsertEnter`; its native matcher is built on install and after every update by the `PackChanged` hook in `lua/load/install.lua`
+- Plugins and treesitter grammars are packaged by Nix (`flake.nix` / `flake.lock`) via `mnw`
+- Plugins not in `nixpkgs` (`everforest-nvim`, `moonbit.nvim`, `koka.nvim`) are declared as `flake = false` inputs and built with `vimUtils.buildVimPlugin`
+- Use `nix run .#dev` (or `nix develop`) to edit Lua files in `~/.config/nvim` live without rebuilding
+- The theme plugin is configured and applied before any other plugin config runs
+- `blink.cmp` loads on `InsertEnter` with the prebuilt Rust fuzzy matcher from `nixpkgs`
 - UI2 is enabled in `init.lua` (`require("vim._core.ui2").enable()`) with `cmdheight = 0`
 - Notifications go through `vim.notify` -> `snacks.nvim` notifier
 - direnv is reloaded asynchronously on `:cd`, when opening files under `~/Project`, and after saving `.envrc`, `flake.nix`, `flake.lock` or `shell.nix` (excluded from `auto-save.nvim`); LSP restarts when the environment changes

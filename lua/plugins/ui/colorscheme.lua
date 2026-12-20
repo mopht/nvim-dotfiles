@@ -18,12 +18,12 @@ return {
     colorscheme = "everforest", main = "everforest",
     opts = { transparent_background_level = 2 } },
 
-    { "catppuccin/nvim", name = "catppuccin", lazy = true,
+    { "catppuccin/nvim", name = "catppuccin-nvim", main = "catppuccin", lazy = true,
     colorscheme = "catppuccin", opts = catppuccin_opts },
 
-    { "folke/tokyonight.nvim", name = "tokyonight", lazy = true,
+    { "folke/tokyonight.nvim", lazy = true,
     colorscheme = "tokyonight", opts = tokyonight_opts },
 
-    { "navarasu/onedark.nvim", name = "onedark", lazy = true,
+    { "navarasu/onedark.nvim", lazy = true,
     colorscheme = "onedark", opts = { transparent = true } },
 }

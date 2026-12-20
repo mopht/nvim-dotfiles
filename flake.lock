@@ -1,0 +1,94 @@
+{
+  "nodes": {
+    "everforest-nvim": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1785144799,
+        "narHash": "sha256-+/GahVEA2ensvI/EWCH/tRVbCYUxAKPXmyzZEra8u40=",
+        "owner": "neanias",
+        "repo": "everforest-nvim",
+        "rev": "a0e9edc57379e8feafc6ba207c26dbb12fc1b6d8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "neanias",
+        "repo": "everforest-nvim",
+        "type": "github"
+      }
+    },
+    "koka-nvim": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796258209,
+        "narHash": "sha256-Vgn7He+uaggJvunFHN9d8JTzItXmQz0uv0EU4xUsOc4=",
+        "owner": "syaiful6",
+        "repo": "koka.nvim",
+        "rev": "88695ace5a727acb7bab81e3dfed1f91f569c902",
+        "type": "github"
+      },
+      "original": {
+        "owner": "syaiful6",
+        "repo": "koka.nvim",
+        "type": "github"
+      }
+    },
+    "mnw": {
+      "locked": {
+        "lastModified": 1790357809,
+        "narHash": "sha256-6IWPAMEotKY/nQvs1kU6qwMwCXTeW5HlOhw2RwFHFdI=",
+        "owner": "Gerg-L",
+        "repo": "mnw",
+        "rev": "a582dbedf7c8ec7effa6939ac5bdd23b27267d1b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Gerg-L",
+        "repo": "mnw",
+        "type": "github"
+      }
+    },
+    "moonbit-nvim": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1783161803,
+        "narHash": "sha256-jDJ1ACAT86oeyimQ+/k9rEHSAqoJe7u8hpcW3jQoGjk=",
+        "owner": "moonbit-community",
+        "repo": "moonbit.nvim",
+        "rev": "907c8240d3d2f96fa8e8569c73973e8604a7b1e6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "moonbit-community",
+        "repo": "moonbit.nvim",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "everforest-nvim": "everforest-nvim",
+        "koka-nvim": "koka-nvim",
+        "mnw": "mnw",
+        "moonbit-nvim": "moonbit-nvim",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

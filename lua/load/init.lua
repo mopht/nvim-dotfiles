@@ -1,35 +1,37 @@
--- registry -> vim.pack (install only) -> theme -> lz.n (loads everything)
-
--- vim.pack no longer loads plugins, so lz.n has to be on the runtimepath
--- before it can load the rest.
-vim.pack.add { "https://github.com/lumen-oss/lz.n" }
+-- registry -> theme -> eager specs (already in mnw start/) -> lz.n (opt/)
 
 local M = {}
 
 local registry   = require "load.registry"
-local install    = require "load.install"
 local spec       = require "load.spec"
 local treesitter = require "config.treesitter"
 
 M.plugins = registry.plugins
 
--- Build the lz.n specs in registry order and return the eager theme spec.
--- The theme plugin is not passed to lz.n: it is set up separately below.
+-- Split specs into the eager theme, remaining eager specs (already on rtp via
+-- mnw's plugins.start), and lazy specs handed to lz.n (from mnw's plugins.opt).
 local function collect(specs)
-    local result, theme = {}, nil
-    for _, p in ipairs(specs) do
+    local eager, lazy, theme = {}, {}, nil
+    for i, p in ipairs(specs) do
         if p.colorscheme and not p.lazy then
             theme = theme or p
+        elseif p.lazy then
+            lazy[#lazy + 1] = spec.to_lz(p)
         else
-            result[#result + 1] = spec.to_lz(p)
+            eager[#eager + 1] = { idx = i, spec = p }
         end
     end
-    return result, theme
+
+    table.sort(eager, function(a, b)
+        local pa, pb = a.spec.priority or 50, b.spec.priority or 50
+        if pa ~= pb then return pa > pb end
+        return a.idx < b.idx
+    end)
+
+    return eager, lazy, theme
 end
 
--- Load, set up and apply the theme before lz.n loads the other plugins.
 local function apply_theme(theme)
-    vim.cmd.packadd(theme.name)
     spec.apply_config(theme)
 
     local ok, err = pcall(vim.cmd.colorscheme, theme.colorscheme)
@@ -39,17 +41,20 @@ local function apply_theme(theme)
 end
 
 function M.setup()
-    -- install / register
-    -- lz.n is added above, outside the registry; tell PackClean it is managed
-    install.setup(M.plugins, { "lz.n" })
+    local eager, lazy, theme = collect(M.plugins)
 
-    local specs, theme = collect(M.plugins)
-
-    -- theme
+    -- theme first so subsequent plugins inherit its highlight groups
     if theme then apply_theme(theme) end
 
-    -- load
-    require("lz.n").load(specs)
+    -- eager plugins are already on runtimepath via mnw's plugins.start
+    for _, item in ipairs(eager) do
+        local p = item.spec
+        spec.apply_config(p)
+        if p.keys then spec.bind_actions(p.keys) end
+    end
+
+    -- lazy plugins live in mnw's plugins.opt and load via lz.n
+    require("lz.n").load(lazy)
 
     -- treesitter
     treesitter.setup_folds()

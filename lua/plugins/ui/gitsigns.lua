@@ -35,5 +35,10 @@ end
 return {
     { "lewis6991/gitsigns.nvim", lazy = true,
     event = { "BufReadPre", "BufNewFile" }, cmd = { "Gitsigns" },
-    opts = { on_attach = on_attach } },
+    opts = {
+        on_attach = on_attach,
+        -- Use Neovim's built-in diff so git's `diff.external` (e.g. difftastic)
+        -- does not break hunk parsing.
+        diff_opts = { internal = true },
+    } },
 }

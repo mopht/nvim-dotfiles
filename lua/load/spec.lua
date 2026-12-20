@@ -56,7 +56,7 @@ local function to_lz_keys(keys)
 end
 
 -- Bind mappings that carry an action
-local function bind_actions(keys)
+function M.bind_actions(keys)
     for _, k in ipairs(keys) do
         if k.action then
             vim.keymap.set(k.mode or "n", k[1], k.action, { desc = k.desc })
@@ -77,7 +77,7 @@ end
 local function after(p)
     return function()
         M.apply_config(p)
-        if p.keys then bind_actions(p.keys) end
+        if p.keys then M.bind_actions(p.keys) end
     end
 end
 
